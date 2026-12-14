@@ -124,7 +124,7 @@ void LoadPetList()
         mobutils::ApplyStatRanks(*Pet, species.MobAttributes.Stats);
 
         Pet->hasSpellScript = rset->get<bool>("hasSpellScript");
-        Pet->spellList      = rset->get<uint16>("spellList");
+        Pet->spellList      = rset->get<xi::MobSpellList>("spellList");
 
         // Specific Dmage Taken, as a %
         Pet->slash_sdt  = rset->get<int16>("slash_sdt");
@@ -1437,7 +1437,7 @@ void DetachPet(CBattleEntity* PMaster)
 
             // master using leave command
             auto* state = dynamic_cast<CAbilityState*>(PMaster->PAI->GetCurrentState());
-            if ((state && state->GetAbility()->getID() == ABILITY_LEAVE) || PChar->isDead())
+            if ((state && state->GetAbility()->getID() == xi::JobAbility::Leave) || PChar->isDead())
             {
                 PMob->PEnmityContainer->Clear();
                 PMob->setBattleTarget(std::nullopt);

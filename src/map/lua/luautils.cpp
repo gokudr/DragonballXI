@@ -648,7 +648,12 @@ void TryReloadFilewatchList()
 
     for (const auto& [filename, action] : changedFiles)
     {
-        const auto pathStr = filename.generic_string();
+        const auto pathStr = filename.lexically_normal().generic_string();
+        if (pathStr.starts_with("scripts/tests/"))
+        {
+            continue;
+        }
+
         if (action == Filewatcher::Action::Add || action == Filewatcher::Action::Modified)
         {
             ShowInfo("[FileWatcher] %s", pathStr.c_str());
@@ -5892,7 +5897,7 @@ auto GetAbility(uint16 id) -> CAbility*
 {
     TracyZoneScoped;
 
-    return ability::GetAbility(id);
+    return ability::GetAbility(static_cast<xi::JobAbility>(id));
 }
 
 auto GetSpell(xi::Spell id) -> CSpell*
@@ -6530,8 +6535,8 @@ auto GenerateDynamicEntity(CZone* PZone, CInstance* PInstance, sol::table table)
             PMob->setMobMod(xi::MobMod::SkillList, skillList);
         }
 
-        const auto spellList = table["spellList"].get_or<uint16>(0);
-        if (spellList > 0)
+        const auto spellList = static_cast<xi::MobSpellList>(table["spellList"].get_or<uint16>(0));
+        if (spellList != xi::MobSpellList::None)
         {
             mobutils::SetSpellList(PMob, spellList);
         }
